@@ -1,6 +1,6 @@
 # Compilation sur la plateforme de la machine de build, cross-compilée vers la cible :
 # pas d'émulation, donc rapide même pour une image multi-architecture.
-FROM --platform=$BUILDPLATFORM golang:1.26-alpine AS build
+FROM --platform=$BUILDPLATFORM golang:1.27-alpine AS build
 ARG VERSION=dev
 ARG TARGETOS
 ARG TARGETARCH
