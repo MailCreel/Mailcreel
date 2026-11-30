@@ -1,0 +1,25 @@
+# Binaires et builds
+/mailcreel
+/dist/
+*.exe
+
+# Bases SQLite locales
+*.db
+*.db-shm
+*.db-wal
+/data/
+
+# Secrets : ne jamais committer
+.env
+.env.*
+*.pem
+*.key
+
+# Éditeurs et OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Couverture de tests
+coverage.out

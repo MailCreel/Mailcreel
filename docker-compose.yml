@@ -1,0 +1,22 @@
+services:
+  mailcreel:
+    build: .
+    # Après publication : image: ghcr.io/mailcreel/mailcreel:latest
+    ports:
+      - "127.0.0.1:1025:1025"   # SMTP — limité à la machine locale
+      - "127.0.0.1:8025:8025"   # Interface web — pas d'authentification : ne l'exposez pas
+    environment:
+      MAILCREEL_DB: /data/mailcreel.db   # retirer pour garder les mails en mémoire seulement
+      MAILCREEL_MAX: "500"
+      # Release vers un vrai SMTP (désactivée par défaut — voir README) :
+      # MAILCREEL_RELAY: smtp.exemple.com:587
+      # MAILCREEL_RELAY_USER: moi
+      # MAILCREEL_RELAY_PASS: ${RELAY_PASS}
+    volumes:
+      - mailcreel-data:/data
+    restart: unless-stopped
+
+# Depuis un autre service du même compose, l'hôte SMTP est simplement « mailcreel », port 1025.
+
+volumes:
+  mailcreel-data:

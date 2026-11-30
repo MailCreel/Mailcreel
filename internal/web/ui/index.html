@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MailCreel</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23ff4d4d'/%3E%3Crect x='15' y='19' width='34' height='26' rx='5' fill='none' stroke='%23fff' stroke-width='4.5'/%3E%3Cpath d='M17 22 32 33 47 22' fill='none' stroke='%23fff' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --accent:#ff4d4d;
+  --bg:#0b0b0e;--panel:#121216;--raised:#1c1c22;--well:#08080a;--border:#25252d;
+  --text:#ededf0;--text2:#9b9ba5;--green:#3dd68c;--green-soft:rgba(61,214,140,.12);
+  --danger:#ff7b7b;--danger-soft:rgba(255,77,77,.10);--danger-border:rgba(255,77,77,.35);
+  --sel:#17171c;--accent-soft:rgba(255,77,77,.14);--accent-text:#ff8a8a;--shadow:0 1px 2px rgba(0,0,0,.5);
+  --sans:Inter,system-ui,-apple-system,sans-serif;--mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+}
+:root[data-theme=light]{
+  --bg:#fafafa;--panel:#ffffff;--raised:#f0f0f2;--well:#f2f2f4;--border:#e4e4e7;
+  --text:#09090b;--text2:#5b5b66;--green:#15803d;--green-soft:rgba(22,163,74,.10);
+  --danger:#c81e1e;--danger-soft:rgba(220,38,38,.06);--danger-border:rgba(220,38,38,.30);
+  --sel:#ffffff;--accent-soft:rgba(255,77,77,.10);--accent-text:#b91c1c;--shadow:0 1px 2px rgba(0,0,0,.08);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--text);font:14px/1.45 var(--sans);letter-spacing:-.005em}
+button{font:inherit;color:inherit}
+button,a{-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mono{font-family:var(--mono)}
+.muted{color:var(--text2)}
+
+#app{height:100vh;min-height:520px;display:flex;flex-wrap:wrap;overflow:auto}
+nav{flex:0 0 236px;padding:16px 12px;display:flex;flex-direction:column;gap:20px;border-right:1px solid var(--border);overflow:auto}
+#main{flex:999 1 640px;min-width:0;display:flex;flex-direction:column;min-height:0}
+@media(max-width:820px){#app{display:block;height:auto;min-height:100vh}nav{border-right:0;border-bottom:1px solid var(--border)}#main{min-height:70vh}}
+
+.brand{display:flex;align-items:center;gap:10px;padding:4px 6px}
+.brand .word{font-weight:800;font-size:17px;letter-spacing:-.04em}
+.brand .word b{font-weight:500}
+.ver{margin-left:auto;font:11px var(--mono);color:var(--text2);padding:2px 6px;border:1px solid var(--border);border-radius:6px}
+
+.search{display:flex;align-items:center;gap:8px;height:40px;padding:0 10px;border:1px solid var(--border);border-radius:10px;background:var(--panel);color:var(--text2)}
+.search:focus-within{border-color:var(--accent)}
+.search input{flex:1;min-width:0;border:0;background:transparent;color:var(--text);font:13px var(--sans);outline:0}
+.search input::placeholder{color:var(--text2)}
+kbd{font:11px var(--mono);padding:2px 6px;border-radius:5px;background:var(--raised);color:var(--text2)}
+
+.group{display:flex;flex-direction:column;gap:2px}
+.group h3{margin:0;padding:0 10px 6px;font-size:12px;font-weight:600;color:var(--text2)}
+.nav-btn{display:flex;align-items:center;gap:10px;width:100%;height:36px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:var(--text2);font-size:14px;font-weight:500;cursor:pointer;text-align:left}
+.nav-btn:hover{background:var(--raised)}
+.nav-btn.on{background:var(--raised);color:var(--text)}
+.nav-btn .n{margin-left:auto;font:12px var(--mono)}
+.nav-btn.r{height:34px;font-size:13px;color:var(--text)}
+.nav-btn.r .t{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nav-btn.r .n{color:var(--text2)}
+.dot{width:8px;height:8px;border-radius:4px;flex:none}
+.nav-foot{margin-top:auto;display:flex;align-items:center;gap:8px;padding:0 6px;font:12px var(--mono);color:var(--text2)}
+.nav-foot .sp{flex:1}
+
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--border)}
+header h1{margin:0;font-size:18px;font-weight:600;letter-spacing:-.02em}
+.pill{font:12px var(--mono);color:var(--text2);padding:2px 8px;border-radius:999px;background:var(--raised)}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;padding:4px 10px;border-radius:999px;color:var(--green);background:var(--green-soft)}
+.live i{width:6px;height:6px;border-radius:3px;background:currentColor}
+.live.off{color:var(--text2);background:var(--raised)}
+.spacer{margin-left:auto;display:flex;flex-wrap:wrap;gap:8px}
+.btn{height:36px;padding:0 12px;border:1px solid var(--border);border-radius:8px;background:var(--panel);font-size:13px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;color:var(--text)}
+.btn:hover:not(:disabled){border-color:var(--text2)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.danger{border-color:var(--danger-border);background:var(--danger-soft);color:var(--danger);font-weight:600}
+.btn.icon{width:36px;padding:0}
+
+#body{flex:1;min-height:0;overflow:auto}
+.row{display:flex;align-items:center;gap:14px;width:100%;padding:12px;border:0;border-bottom:1px solid var(--border);background:transparent;text-align:left;cursor:pointer}
+.row:hover{background:var(--sel)}
+.av{position:relative;flex:none;width:36px;height:36px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600}
+.av.lg{width:40px;height:40px;border-radius:20px;font-size:14px}
+.av i{position:absolute;top:-1px;right:-1px;width:10px;height:10px;border-radius:5px;border:2px solid var(--bg);background:var(--accent)}
+.who{flex:0 1 200px;min-width:0;display:flex;flex-direction:column;gap:2px}
+.who b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who span{font:11px var(--mono);color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.subj{flex:1 1 240px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:500;padding:2px 8px;border-radius:999px;background:var(--raised);color:var(--text2)}
+.when{flex:none;width:48px;text-align:right;font-size:12px;color:var(--text2)}
+.empty{padding:64px 24px;text-align:center;color:var(--text2)}
+.empty code{font:13px var(--mono);color:var(--text)}
+
+.mhead{padding:20px 24px 16px;display:flex;flex-direction:column;gap:16px;border-bottom:1px solid var(--border)}
+.mhead h2{margin:0;flex:1 1 300px;font-size:22px;font-weight:600;line-height:1.3;letter-spacing:-.025em;overflow-wrap:anywhere}
+.line{display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px}
+.line.c{align-items:center}
+.line.sb{justify-content:space-between}
+.acts{display:flex;gap:4px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border-radius:10px;background:var(--raised)}
+.seg button{height:32px;padding:0 12px;border:0;border-radius:7px;background:transparent;color:var(--text2);font-size:13px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.seg button.on{background:var(--panel);color:var(--text);box-shadow:var(--shadow)}
+.seg.ic button{width:36px;padding:0}
+.meta{flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:2px}
+.tag{font:11px var(--mono);padding:4px 8px;border-radius:6px;background:var(--raised);color:var(--text2)}
+.well{min-height:560px;background:var(--well)}
+.stage{padding:24px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.card{width:100%;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.08),0 8px 24px rgba(0,0,0,.12)}
+.card iframe{display:block;width:100%;height:max(480px,calc(100vh - 340px));border:0;background:#fff}
+pre{margin:0;padding:24px;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.7 var(--mono)}
+.kv{margin:20px 24px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--panel)}
+.kv div{display:grid;grid-template-columns:160px minmax(0,1fr);gap:16px;padding:10px 16px;border-bottom:1px solid var(--border);font:12px var(--mono)}
+.kv div:last-child{border-bottom:0}
+.kv span:first-child{color:var(--text2)}
+.kv span:last-child{overflow-wrap:anywhere}
+.files{padding:20px 24px;display:flex;flex-direction:column;gap:8px}
+.file{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--panel)}
+.ext{width:40px;height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;font:600 11px var(--mono);background:var(--accent-soft);color:var(--accent-text)}
+.file .nm{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}
+.file .nm b{font-weight:500}
+.file .nm span{font:12px var(--mono);color:var(--text2)}
+@media(max-width:640px){.row{flex-wrap:wrap}.when{width:auto;margin-left:auto}.kv div{grid-template-columns:1fr;gap:2px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <nav aria-label="Navigation">
+    <div class="brand">
+      <svg width="28" height="28" viewBox="0 0 64 64" role="img" aria-label="MailCreel"><rect width="64" height="64" rx="16" fill="#ff4d4d"/><rect x="15" y="19" width="34" height="26" rx="5" fill="none" stroke="#fff" stroke-width="4.5"/><path d="M17 22 L32 33 L47 22" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="word"><b>mail</b>creel</span>
+      <span class="ver" id="ver"></span>
+    </div>
+    <label class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Rechercher…" aria-label="Rechercher dans les mails" autocomplete="off">
+      <kbd>/</kbd>
+    </label>
+    <div class="group" id="folders"></div>
+    <div class="group" id="recips"></div>
+    <div class="nav-foot">
+      <span class="sp"></span>
+      <button class="btn icon" id="theme" type="button" data-act="theme" aria-label="Changer de thème" title="Changer de thème"></button>
+    </div>
+  </nav>
+  <div id="main">
+    <header id="head"></header>
+    <div id="body"></div>
+  </div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const IC = {
+  inbox:'M3 13h5l2 3h4l2-3h5M5 5h14l2 8v6H3v-6z', mail:'M3 6h18v12H3zM3 7l9 6 9-6',
+  back:'M15 6l-6 6 6 6', check:'M4 12l5 5L20 6',
+  trash:'M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3',
+  dl:'M12 4v11M7 10l5 5 5-5M5 20h14', relay:'M14 5l7 7-7 7M21 12H9a6 6 0 0 0-6 6',
+  clip:'M21 11l-8.5 8.5a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 7',
+  desktop:'M3 5h18v11H3zM8 20h8M12 16v4', tablet:'M6 3h12v18H6zM11 18h2', mobile:'M8 3h8v18H8zM11 18h2',
+  sun:'M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z',
+  moon:'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z'
+};
+const svg = (d, s = 16, w = 1.75) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+
+const st = {folder:'all', to:'', q:'', msgs:[], total:0, stats:{total:0, unread:0, recipients:[]}, open:null, tab:'html', device:'desktop', live:false, theme:'dark'};
+let cfg = {release:false, smtp:':1025'};
+
+/* ---------- thème ---------- */
+try { st.theme = localStorage.getItem('mc-theme') || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'); } catch (e) {}
+function applyTheme(){
+  document.documentElement.dataset.theme = st.theme;
+  $('#theme').innerHTML = svg(st.theme === 'dark' ? IC.sun : IC.moon);
+  try { localStorage.setItem('mc-theme', st.theme); } catch (e) {}
+}
+
+/* ---------- helpers ---------- */
+function parseAddr(s){
+  s = String(s || '');
+  const m = s.match(/^(.*?)\s*<(.+)>$/);
+  if (m) return {name: m[1].replace(/^"|"$/g, '') || m[2], addr: m[2]};
+  return {name: s.split('@')[0] || s, addr: s};
+}
+const hue = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
+const initials = s => (String(s).split(/[\s@._-]+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('')) || '?';
+function avStyle(key){
+  const h = hue(key);
+  return st.theme === 'dark' ? `background:hsl(${h} 45% 22%);color:hsl(${h} 85% 80%)` : `background:hsl(${h} 80% 92%);color:hsl(${h} 60% 30%)`;
+}
+function fmtTime(iso){
+  const d = new Date(iso), n = new Date();
+  if (d.toDateString() === n.toDateString()) return d.toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'});
+  const y = new Date(n); y.setDate(n.getDate() - 1);
+  if (d.toDateString() === y.toDateString()) return 'hier';
+  return d.toLocaleDateString('fr-FR', {day:'2-digit', month:'2-digit'});
+}
+const fmtFull = iso => new Date(iso).toLocaleString('fr-FR', {day:'numeric', month:'long', year:'numeric', hour:'2-digit', minute:'2-digit'});
+const size = n => n < 1024 ? n + ' o' : n < 1048576 ? (n / 1024).toFixed(1).replace('.', ',') + ' Ko' : (n / 1048576).toFixed(1).replace('.', ',') + ' Mo';
+const ext = a => ((a.filename || '').split('.').pop() || (a.contentType || '').split('/').pop() || '?').slice(0, 4).toUpperCase();
+async function api(path, opts){ const r = await fetch(path, opts); if (!r.ok && r.status !== 204) throw new Error((await r.json().catch(() => ({}))).error || r.status); return r.status === 204 ? null : r.json(); }
+
+/* ---------- données ---------- */
+async function load(){
+  const p = new URLSearchParams({limit:'200'});
+  if (st.q) p.set('q', st.q);
+  if (st.folder === 'unread') p.set('unread', '1');
+  if (st.to) p.set('to', st.to);
+  try {
+    const [l, s] = await Promise.all([api('/api/messages?' + p), api('/api/stats')]);
+    st.msgs = l.messages; st.total = l.total; st.stats = s;
+  } catch (e) { return; }
+  renderNav(); renderHead();
+  if (!st.open) renderBody();
+}
+
+/* ---------- rendu ---------- */
+function renderNav(){
+  const f = (id, label, icon, n) => `<button type="button" class="nav-btn ${st.folder === id && !st.to ? 'on' : ''}" data-act="folder" data-v="${id}">${svg(icon)}<span>${label}</span><span class="n">${n}</span></button>`;
+  $('#folders').innerHTML = f('all', 'Boîte de réception', IC.inbox, st.stats.total) + f('unread', 'Non lus', IC.mail, st.stats.unread);
+  $('#recips').innerHTML = st.stats.recipients.length
+    ? `<h3>Destinataires</h3>` + st.stats.recipients.map(r => `<button type="button" class="nav-btn r ${st.to === r.addr ? 'on' : ''}" data-act="recip" data-v="${esc(r.addr)}"><span class="dot" style="background:hsl(${hue(r.addr)} 80% 65%)"></span><span class="t">${esc(r.addr)}</span><span class="n">${r.count}</span></button>`).join('')
+    : '';
+}
+
+function renderHead(){
+  const title = st.to ? st.to : (st.folder === 'unread' ? 'Non lus' : 'Boîte de réception');
+  $('#head').innerHTML = `
+    ${st.open ? `<button type="button" class="btn icon" data-act="back" aria-label="Retour à la liste" title="Retour à la liste">${svg(IC.back)}</button>` : ''}
+    <h1>${esc(title)}</h1><span class="pill">${st.total}</span>
+    <span class="live ${st.live ? '' : 'off'}"><i></i>${st.live ? 'En direct' : 'Hors ligne'}</span>
+    <div class="spacer">
+      <button type="button" class="btn" data-act="readall" ${st.stats.unread ? '' : 'disabled'}>${svg(IC.check, 15)}Tout marquer lu</button>
+      <button type="button" class="btn danger" data-act="clear" ${st.stats.total ? '' : 'disabled'}>${svg(IC.trash, 15)}Vider</button>
+    </div>`;
+}
+
+function renderBody(){
+  if (st.open) return renderMessage();
+  const b = $('#body');
+  if (!st.msgs.length) {
+    const host = cfg.smtp.startsWith(':') ? 'localhost' + cfg.smtp : cfg.smtp;
+    b.innerHTML = `<div class="empty">${st.q || st.to || st.folder === 'unread' ? 'Aucun mail ne correspond.' : `Aucun mail pour l’instant.<br>Envoyez-en un vers <code>${esc(host)}</code>.`}</div>`;
+    return;
+  }
+  b.innerHTML = `<section aria-label="Messages" style="padding:8px 12px">` + st.msgs.map(m => {
+    const f = parseAddr(m.from), unread = !m.read;
+    return `<button type="button" class="row" data-act="open" data-v="${m.id}">
+      <span class="av" style="${avStyle(f.addr)}">${esc(initials(f.name))}${unread ? '<i></i>' : ''}</span>
+      <span class="who"><b style="font-weight:${unread ? 600 : 500}">${esc(f.name)}</b><span>→ ${esc((m.to || []).join(', '))}</span></span>
+      <span class="subj"><span style="font-weight:${unread ? 600 : 500};color:${unread ? 'var(--text)' : 'var(--text2)'}">${esc(m.subject)}</span><span class="muted"> — ${esc(m.snippet)}</span></span>
+      ${m.attachments ? `<span class="chip">${svg(IC.clip, 11, 2)}${m.attachments}</span>` : ''}
+      <span class="when">${fmtTime(m.created)}</span>
+    </button>`;
+  }).join('') + `</section>`;
+}
+
+async function renderMessage(){
+  const d = st.open, f = parseAddr(d.from), b = $('#body');
+  const tabs = [['html', 'Aperçu'], ['text', 'Texte'], ['headers', 'En-têtes'], ['source', 'Source'], ['attach', 'Fichiers · ' + d.attachments.length]];
+  const devs = [['desktop', 'Bureau', IC.desktop], ['tablet', 'Tablette', IC.tablet], ['mobile', 'Mobile', IC.mobile]];
+  b.innerHTML = `<main>
+    <div class="mhead">
+      <div class="line"><h2>${esc(d.subject)}</h2>
+        <div class="acts">
+          <a class="btn icon" href="/api/messages/${d.id}/raw?download=1" aria-label="Télécharger .eml" title="Télécharger .eml">${svg(IC.dl)}</a>
+          ${cfg.release ? `<button type="button" class="btn icon" data-act="rel" aria-label="Relayer vers un vrai SMTP" title="Relayer vers un vrai SMTP">${svg(IC.relay)}</button>` : ''}
+          <button type="button" class="btn icon" data-act="unread" aria-label="Marquer non lu" title="Marquer non lu">${svg(IC.mail)}</button>
+          <button type="button" class="btn icon danger" data-act="del" aria-label="Supprimer" title="Supprimer">${svg(IC.trash)}</button>
+        </div></div>
+      <div class="line c">
+        <span class="av lg" style="${avStyle(f.addr)}">${esc(initials(f.name))}</span>
+        <div class="meta">
+          <div><strong style="font-weight:600">${esc(f.name)}</strong> <span class="mono muted" style="font-size:12px">${esc(f.addr)}</span></div>
+          <div class="muted" style="font-size:13px">à <span class="mono" style="font-size:12px;color:var(--text)">${esc((d.to || []).join(', '))}</span>${d.cc && d.cc.length ? ' · cc <span class="mono" style="font-size:12px">' + esc(d.cc.join(', ')) + '</span>' : ''} · ${fmtFull(d.created)}</div>
+        </div>
+        <span class="tag">${size(d.size)}</span>
+      </div>
+      <div class="line c sb">
+        <div class="seg" role="tablist" aria-label="Vues du message">${tabs.map(([id, l]) => `<button type="button" role="tab" aria-selected="${st.tab === id}" class="${st.tab === id ? 'on' : ''}" data-act="tab" data-v="${id}">${l}</button>`).join('')}</div>
+        ${st.tab === 'html' ? `<div class="seg ic">${devs.map(([id, l, ic]) => `<button type="button" class="${st.device === id ? 'on' : ''}" data-act="device" data-v="${id}" aria-label="${l}" title="${l}">${svg(ic)}</button>`).join('')}</div>` : ''}
+      </div>
+    </div>
+    <div class="well" id="well"></div></main>`;
+
+  const w = $('#well');
+  if (st.tab === 'html') {
+    const W = {desktop:['860px', 'bureau'], tablet:['768px', '768 px · tablette'], mobile:['375px', '375 px · mobile']}[st.device];
+    w.innerHTML = d.hasHtml
+      ? `<div class="stage"><div class="mono muted" style="font-size:11px">${W[1]}</div><div class="card" style="max-width:${W[0]}"><iframe title="Aperçu du mail" sandbox="allow-popups allow-popups-to-escape-sandbox" src="/api/messages/${d.id}/html"></iframe></div></div>`
+      : `<div class="empty">Ce mail n’a pas de partie HTML.</div>`;
+  } else if (st.tab === 'text') {
+    w.innerHTML = `<pre>${esc(d.text) || '<span class="muted">(pas de partie texte)</span>'}</pre>`;
+  } else if (st.tab === 'headers') {
+    w.innerHTML = `<div class="kv">${d.headers.map(h => `<div><span>${esc(h.key)}</span><span>${esc(h.value)}</span></div>`).join('')}</div>`;
+  } else if (st.tab === 'source') {
+    w.innerHTML = `<pre style="font-size:12px;word-break:break-all">Chargement…</pre>`;
+    const t = await (await fetch(`/api/messages/${d.id}/raw`)).text();
+    if (st.open && st.open.id === d.id && st.tab === 'source') w.firstChild.textContent = t;
+  } else {
+    w.innerHTML = `<div class="files">${d.attachments.length ? d.attachments.map(a => `<div class="file"><span class="ext">${esc(ext(a))}</span><span class="nm"><b>${esc(a.filename || '(sans nom)')}</b><span>${size(a.size)} · ${esc(a.contentType)}</span></span><a class="btn" href="/api/messages/${d.id}/attachments/${a.index}">Télécharger</a></div>`).join('') : '<p class="muted" style="margin:0">Aucune pièce jointe dans ce message.</p>'}</div>`;
+  }
+}
+
+/* ---------- actions ---------- */
+async function openMsg(id){
+  try { st.open = await api('/api/messages/' + id); } catch (e) { return; }
+  st.tab = st.open.hasHtml ? 'html' : 'text';
+  history.replaceState(null, '', '#/m/' + id);
+  renderHead(); renderMessage();
+  if (!st.open.read) { try { await api('/api/messages/' + id, {method:'PATCH', headers:{'Content-Type':'application/json'}, body:'{"read":true}'}); } catch (e) {} }
+}
+function back(){ st.open = null; history.replaceState(null, '', location.pathname); renderHead(); load(); }
+
+async function release(){
+  const d = st.open;
+  const input = prompt('Destinataires réels (séparés par des virgules).\nLe mail sera RÉELLEMENT envoyé via ' + cfg.relay + '.');
+  if (!input) return;
+  const to = input.split(',').map(s => s.trim()).filter(Boolean);
+  if (!to.length || !confirm('Envoyer vraiment ce mail à :\n' + to.join('\n'))) return;
+  try { const r = await api('/api/messages/' + d.id + '/release', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({to})}); alert('Envoyé à : ' + r.released.join(', ')); }
+  catch (e) { alert('Échec : ' + e.message); }
+}
+
+document.addEventListener('click', async e => {
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const v = el.dataset.v;
+  switch (el.dataset.act) {
+    case 'folder': st.folder = v; st.to = ''; if (st.open) { st.open = null; history.replaceState(null, '', location.pathname); } renderHead(); load(); break;
+    case 'recip': st.to = st.to === v ? '' : v; st.folder = 'all'; st.open = null; history.replaceState(null, '', location.pathname); renderHead(); load(); break;
+    case 'open': openMsg(+v); break;
+    case 'back': back(); break;
+    case 'tab': st.tab = v; renderMessage(); break;
+    case 'device': st.device = v; renderMessage(); break;
+    case 'theme': st.theme = st.theme === 'dark' ? 'light' : 'dark'; applyTheme(); renderNav(); renderBody(); break;
+    case 'readall': await api('/api/messages/read-all', {method:'POST'}); load(); break;
+    case 'clear': if (confirm('Supprimer tous les mails ?')) { await api('/api/messages', {method:'DELETE'}); st.open = null; load(); } break;
+    case 'del': await api('/api/messages/' + st.open.id, {method:'DELETE'}); back(); break;
+    case 'unread': await api('/api/messages/' + st.open.id, {method:'PATCH', headers:{'Content-Type':'application/json'}, body:'{"read":false}'}); back(); break;
+    case 'rel': release(); break;
+  }
+});
+
+let t;
+$('#q').addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { st.q = e.target.value.trim(); if (st.open) { st.open = null; renderHead(); } load(); }, 200); });
+document.addEventListener('keydown', e => {
+  const typing = /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName);
+  if ((e.key === '/' && !typing) || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) { e.preventDefault(); $('#q').focus(); $('#q').select(); }
+  else if (e.key === 'Escape') { if (typing) document.activeElement.blur(); else if (st.open) back(); }
+});
+
+function live(){
+  const es = new EventSource('/api/events');
+  es.onopen = () => { st.live = true; renderHead(); };
+  es.onerror = () => { st.live = false; renderHead(); };
+  es.onmessage = async ev => {
+    await load();
+    if (st.open && JSON.parse(ev.data).type === 'clear') { st.open = null; renderHead(); renderBody(); }
+  };
+}
+
+(async () => {
+  applyTheme();
+  try { cfg = await api('/api/config'); } catch (e) {}
+  $('#ver').textContent = /^\d/.test(cfg.version || '') ? 'v' + cfg.version : (cfg.version || '');
+  renderHead();
+  await load();
+  live();
+  const m = location.hash.match(/^#\/m\/(\d+)$/);
+  if (m) openMsg(+m[1]);
+})();
+</script>
+</body>
+</html>

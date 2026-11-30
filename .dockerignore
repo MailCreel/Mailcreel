@@ -1,0 +1,9 @@
+.git
+.github
+*.db
+*.db-*
+*.md
+docs
+scripts
+Makefile
+docker-compose.yml
