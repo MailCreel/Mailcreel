@@ -45,7 +45,7 @@ le destinataire les verrait.
 ### Docker
 
 ```bash
-docker run --rm -p 127.0.0.1:1025:1025 -p 127.0.0.1:8025:8025 ghcr.io/mailcreel/mailcreel
+docker run --rm -p 127.0.0.1:1025:1025 -p 127.0.0.1:8025:8025 gtlstudios/mailcreel
 ```
 
 Ouvrez <http://localhost:8025>. Le serveur SMTP écoute sur `localhost:1025`.
@@ -193,7 +193,7 @@ Les options de la [release](#release-renvoyer-un-mail-pour-de-vrai) sont détail
 ```bash
 docker run --rm -p 127.0.0.1:1025:1025 -p 127.0.0.1:8025:8025 \
   -v mailcreel-data:/data -e MAILCREEL_DB=/data/mailcreel.db \
-  ghcr.io/mailcreel/mailcreel
+  gtlstudios/mailcreel
 ```
 
 L'image s'exécute en utilisateur non-root (`65534`) : utilisez un **volume nommé** comme ci-dessus. Avec un dossier
@@ -222,7 +222,7 @@ pour vérifier le rendu dans Gmail ou Outlook. Elle s'active en configurant un r
 docker run --rm -p 127.0.0.1:1025:1025 -p 127.0.0.1:8025:8025 \
   -e MAILCREEL_RELAY=smtp.exemple.com:587 \
   -e MAILCREEL_RELAY_USER=moi -e MAILCREEL_RELAY_PASS="$RELAY_PASS" \
-  ghcr.io/mailcreel/mailcreel
+  gtlstudios/mailcreel
 ```
 
 Un bouton « Relayer vers un vrai SMTP » apparaît alors dans un mail ouvert. Garde-fous : les destinataires d'origine

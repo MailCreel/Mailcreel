@@ -1,7 +1,7 @@
 services:
   mailcreel:
     build: .
-    # Après publication : image: ghcr.io/mailcreel/mailcreel:latest
+    # Après publication : image: gtlstudios/mailcreel:latest
     ports:
       - "127.0.0.1:1025:1025"   # SMTP — limité à la machine locale
       - "127.0.0.1:8025:8025"   # Interface web — pas d'authentification : ne l'exposez pas
